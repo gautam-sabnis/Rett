@@ -1,1 +1,1 @@
-meta <- c('Weight', 'Sum_Bird', 'Tx', 'Sex', 'Timepoint', 'Cohort', 'NetworkFilename', 'MouseID', 'Sex', 'mID')
+meta <- c('Weight', 'Sum_Bird', 'Tx', 'Sex', 'Timepoint', 'Cohort', 'NetworkFilename', 'MouseID', 'Sex', 'mID', 'Grp')

@@ -186,7 +186,7 @@ extract_thetas <- function(modelfit, data, fboli_data){
 
 plot_sparse_dimRed <- function(data, features){
 
-    dt <- data |> dplyr::select(all_of(c(meta, features)))
+    dt <- data |> dplyr::select(any_of(c(meta, features)))
     #dt <- dt |> filter(!Timepoint %in% remove_timepoint)
     #dt <- dt |> filter(!Tx %in% remove_tx)
     #dt <- dt |> filter(Sex %in% sex)
@@ -200,20 +200,20 @@ plot_sparse_dimRed <- function(data, features){
     remove_features <- c(zero_var_features)
     X <- dt |> dplyr::select(setdiff(features, remove_features))   
 
-    pca.results <- mixOmics::spca(X, scale = TRUE, ncomp = ncol(X)-100)
-    dfpc <- pca.results$X%*%pca.results$loadings[[1]] |> bind_cols(dt |> dplyr::select(MouseID, Tx, Timepoint, Sex)) |> mutate(Tx = factor(Tx))
+    pca.results <- mixOmics::spca(X, scale = TRUE, ncomp = ncol(X)-200)
+    dfpc <- pca.results$X%*%pca.results$loadings[[1]] |> bind_cols(dt |> dplyr::select(MouseID, Grp, Timepoint, Sex)) |> mutate(Grp = factor(Grp))
 
-    p1 <- dfpc |> ggplot(aes(x = PC1, y = PC2)) + geom_point(size = 3, aes(color = Tx, shape = Sex)) + stat_ellipse(geom = "polygon", aes(fill = Tx), alpha = 0.3) + ggsci::scale_color_nejm() + ggsci::scale_fill_nejm() + labs(x = paste0("PC1 (", round(pca.results$prop_expl_var$X[1], 2)*100, "%)"), y = paste0("PC2 (", round(pca.results$prop_expl_var$X[2], 2)*100, "%)")) + theme_minimal(base_size = 14) + facet_grid(. ~ Timepoint)
+    p1 <- dfpc |> ggplot(aes(x = PC1, y = PC2)) + geom_point(size = 3, aes(color = Grp, shape = Sex)) + stat_ellipse(geom = "polygon", aes(color = Grp), alpha = 0) + ggsci::scale_color_nejm() + ggsci::scale_color_nejm() + labs(x = paste0("PC1 (", round(pca.results$prop_expl_var$X[1], 2)*100, "%)"), y = paste0("PC2 (", round(pca.results$prop_expl_var$X[2], 2)*100, "%)")) + theme_minimal(base_size = 14) + facet_grid(. ~ Timepoint)
 
-    Y <- dt |> pull(Tx) |> as.factor()
+    Y <- dt |> pull(Grp) |> as.factor()
     Yshuff <- sample(Y, length(Y))
     res <- splsda(X, Y)
-    dff <- res$X%*%res$loadings[[1]] |> bind_cols(dt |> dplyr::select(mID, Tx, Timepoint, Sex)) |> mutate(Tx = factor(Tx))
+    dff <- res$X%*%res$loadings[[1]] |> bind_cols(dt |> dplyr::select(mID, Grp, Timepoint, Sex)) |> mutate(Grp = factor(Grp))
     
     week_labels <- c(`3` = "Week 3", `4` = "Week 4", `5` = "Week 5", `6` = "Week 6", `7` = "Week 7", `8` = "Week 8", `9` = "Week 9")
-    p2 <- dff |> ggplot(aes(x = comp1, y = comp2)) + geom_point(size = 3, aes(color = Tx)) + stat_ellipse(geom = "polygon", aes(fill = Tx), alpha = 0.3, level = 0.99) + ggsci::scale_color_jama() + ggsci::scale_fill_jama() + labs(x = latex2exp::TeX("$LD_\\1$"), y = latex2exp::TeX("$LD_\\2$")) + theme_minimal(base_size = 12) + facet_grid(. ~ Timepoint, labeller = labeller(Timepoint = week_labels)) + theme(axis.text.x = element_text(size = 12), axis.text.y = element_text(size = 12), strip.text = element_text(size = 15), axis.title.x = element_text(size = 14), axis.title.y = element_text(size = 14), legend.text = element_text(size=14), legend.title = element_text(size=14)) + guides(color = guide_legend(title = "Genotype"), fill = guide_legend(title = "Genotype"))
+    p2 <- dff |> ggplot(aes(x = comp1, y = comp2)) + geom_point(size = 3, aes(color = Grp)) + stat_ellipse(geom = "polygon", aes(color = Grp), alpha = 0, level = 0.99) + ggsci::scale_color_jama() + ggsci::scale_color_jama() + labs(x = latex2exp::TeX("$LD_\\1$"), y = latex2exp::TeX("$LD_\\2$")) + theme_minimal(base_size = 12) + facet_grid(. ~ Timepoint, labeller = labeller(Timepoint = week_labels)) + theme(axis.text.x = element_text(size = 12), axis.text.y = element_text(size = 12), strip.text = element_text(size = 15), axis.title.x = element_text(size = 14), axis.title.y = element_text(size = 14), legend.text = element_text(size=14), legend.title = element_text(size=14)) + guides(color = guide_legend(title = "Genotype"), color = guide_legend(title = "Genotype"))
 
-    p5 <- dff |> ggplot(aes(x = comp1, y = comp2)) + geom_point(size = 3, aes(color = Tx)) + stat_ellipse(geom = "polygon", aes(fill = Tx), alpha = 0.3, level = 0.99) + ggsci::scale_color_jama() + ggsci::scale_fill_jama() + labs(x = latex2exp::TeX("$LD_\\1$"), y = latex2exp::TeX("$LD_\\2$")) + theme_minimal(base_size = 12) + theme(axis.text.x = element_text(size = 12), axis.text.y = element_text(size = 12), strip.text = element_text(size = 15), axis.title.x = element_text(size = 14), axis.title.y = element_text(size = 14), legend.text = element_text(size=14), legend.title = element_text(size=14)) + guides(color = guide_legend(title = "Genotype"), fill = guide_legend(title = "Genotype"))
+    p5 <- dff |> ggplot(aes(x = comp1, y = comp2)) + geom_point(size = 3, aes(color = Grp)) + stat_ellipse(geom = "polygon", aes(fill = Grp), alpha = 0.3, level = 0.99) + ggsci::scale_color_jama() + ggsci::scale_fill_jama() + labs(x = latex2exp::TeX("$LD_\\1$"), y = latex2exp::TeX("$LD_\\2$")) + theme_minimal(base_size = 12) + theme(axis.text.x = element_text(size = 12), axis.text.y = element_text(size = 12), strip.text = element_text(size = 15), axis.title.x = element_text(size = 14), axis.title.y = element_text(size = 14), legend.text = element_text(size=14), legend.title = element_text(size=14)) + guides(color = guide_legend(title = "Genotype"), fill = guide_legend(title = "Genotype"))
 
     #Loadings
     #PCA

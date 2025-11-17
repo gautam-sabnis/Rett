@@ -53,3 +53,28 @@ vig$p2 #random subset of 10 mice
 ggsave('Results/growth_curve_estimate_individual.pdf', width = 9.7, height = 4.4)  
 
 
+####
+data <- read_csv("Data//RETT_P2_final_nextflow_dataset_with_thetas_2025_11_10.csv")
+data <- data |> rename(Asymptote = theta1, Slope = theta2, Displacement = theta3) 
+mIDs <- unique(data$MouseID)
+Txs <- unique(data$Tx)
+
+gait <- names(data)[14:89]
+gait <- setdiff(gait, "Body Length")
+jabs <- names(data)[90:496]
+engineered <- names(data)[497:510]
+fboli <- names(data)[512:514]
+features <- c(gait, jabs, engineered, fboli)
+
+na_features <- which(apply(data, 2, function(x) sum(is.na(x))) > 0) |> names() |> setdiff(c('Weight', 'Sum_Bird'))
+zero_var_features <- which(apply(data[, features], 2, function(x) sd(x)) < 1e-16) |> names()
+remove_features <- c(na_features, zero_var_features)
+features <- setdiff(features, remove_features)
+#features <- setdiff(features, c('Body_Length', 'Speed'))
+data <- data |> dplyr::select(!all_of(remove_features))
+
+#PCA and sPLS-DA
+tmp <- plot_sparse_dimRed(data = data, features = features)
+tmp$p1
+tmp$p2
+tmp
