@@ -30,6 +30,14 @@ features <- setdiff(features, remove_features)
 #features <- setdiff(features, c('Body_Length', 'Speed'))
 data <- data |> dplyr::select(!all_of(remove_features))
 
+#
+require(ssMRCD)
+require(robustbase)
+N_groups <- data$Timepoint |> as.factor() |> as.numeric()
+N <- max(N_groups)
+W <- time_weights(max(N_groups), c(8:1))
+tmp <- ssMRCD(X = data |> dplyr::select(all_of(features)) |> as.matrix(), groups = N_groups, weights = W, tuning = list(method = "residuals", plot = TRUE), alpha = 0.75)
+
 #PCA and sPLS-DA
 tmp <- plot_sparse_dimRed(data = data, features = features)
 tmp$p1
